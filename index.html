@@ -23,7 +23,7 @@ const db=new Promise(r=>{try{const q=indexedDB.open('jk-key',1);q.onupgradeneede
 const kv=async(mode,op)=>{const d=await db;if(!d)return;return new Promise(r=>{try{const t=op(d.transaction('k',mode).objectStore('k'));t.onsuccess=()=>r(t.result);t.onerror=()=>r()}catch{r()}})};
 const data=async()=>{const r=await fetch('data.bin');if(!r.ok)throw Error('net');return r.arrayBuffer()};
 const show=async key=>{const b=await data(),t=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)),h=self.DecompressionStream?await new Response(new Blob([t]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(inflate(new Uint8Array(t),10));document.open();document.write(h);document.close()};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 const k=await kv('readonly',s=>s.get('key'));
 if(k)try{return await show(k)}catch(e){if(e.message==='net')$('m').textContent='现在连不上网，稍后再开。'}
 f.hidden=false;$('p').focus();
